@@ -54,7 +54,7 @@ button:disabled{opacity:.55}
 <button id="b-criar">Criar sala</button>
 <button id="b-ir" class="az">Entrar com código</button>
 <button id="b-solo" class="cl">Treinar com robôs</button>
-<div class="regra"><div><svg viewBox="-20 -20 40 40"><circle r="18" fill="#9a6a00"/><circle cy="-1" r="16" fill="#ffc91f"/><circle cy="-1" r="11" fill="#ffe27a"/><rect x="-2.5" y="-9" width="5" height="15" rx="2" fill="#c98a00"/></svg><span>O primeiro a juntar <b>20 moedas</b> ganha.</span></div><div><svg viewBox="-22 -22 44 44"><g fill="#1b1f2e" stroke="#8d97b5" stroke-width="2"><circle cx="-10" cy="8" r="10"/><circle cx="10" cy="8" r="10"/><circle cy="-8" r="10"/></g></svg><span>Dão 3 tiros. O canhão atira pra frente e recarrega em 5 s. Quem leva perde 20% da vida e 5 moedas.</span></div><div><svg viewBox="-25 -25 50 50"><g transform="rotate(-35)"><rect x="-22" y="-9" width="44" height="18" rx="9" fill="#f0b98a" stroke="#1b2340" stroke-width="2"/><rect x="-9" y="-8" width="18" height="16" fill="#fff3e4"/></g></svg><span>Recupera 40% da vida. Quem morre só assiste até a próxima.</span></div></div>
+<div class="regra"><div><svg viewBox="-20 -20 40 40"><circle r="18" fill="#9a6a00"/><circle cy="-1" r="16" fill="#ffc91f"/><circle cy="-1" r="11" fill="#ffe27a"/><rect x="-2.5" y="-9" width="5" height="15" rx="2" fill="#c98a00"/></svg><span>O primeiro a juntar <b>20 moedas</b> ganha.</span></div><div><svg viewBox="-22 -22 44 44"><g fill="#1b1f2e" stroke="#8d97b5" stroke-width="2"><circle cx="-10" cy="8" r="10"/><circle cx="10" cy="8" r="10"/><circle cy="-8" r="10"/></g></svg><span>Dão 3 tiros. O canhão atira pra frente e recarrega em 5 s. Quem leva perde 20% da vida e 5 moedas.</span></div><div><svg viewBox="-25 -25 50 50"><g transform="rotate(-35)"><rect x="-22" y="-9" width="44" height="18" rx="9" fill="#f0b98a" stroke="#1b2340" stroke-width="2"/><rect x="-9" y="-8" width="18" height="16" fill="#fff3e4"/></g></svg><span>Recupera 40% da vida. Quem morre só assiste até a próxima.</span></div><div><span>No computador: W anda, S dá ré, A e D viram, espaço ou clique atira.</span></div></div>
 <a class="outro" href="https://guracing.aiem.com.br/">Jogar o Gu Racing</a></div></div>
 
 <div class="tela" id="t-ent" hidden><div class="cx"><h2>Digita o código da sala</h2>
@@ -239,9 +239,11 @@ function juiz(dt,ag){const some=[],novos=[];
  if(nasc.length&&nasc[0]<ag){nasc.shift();for(const k of['m','b','c']){let n=0;for(const i of itens.values())if(i.k===k)n++;if(n<quantos(k))novos.push(novoItem(k,...lugar(420)))}}
  if(some.length||novos.length)todos({t:'it',r:some,a:novos.map(o=>[o.id,o.k,o.x,o.y])});
  if(sujo){sujo=false;todos({t:'st',l:tudo()});marca()}}
-function move(o,jx,jy,dt,f=1){const m=Math.min(1,Math.hypot(jx,jy));let alvo=0;
- if(m>.15){const q=ang(Math.atan2(jy,jx)-o.a);o.a=ang(o.a+lim(q,-3.6*dt,3.6*dt));alvo=m<.45?0:VEL*f*m*Math.max(0,Math.cos(q))}
- o.v+=lim(alvo-o.v,-700*dt,420*dt);o.x+=Math.cos(o.a)*o.v*dt;o.y+=Math.sin(o.a)*o.v*dt;
+function move(o,jx,jy,dt,f=1,tc){const m=Math.min(1,Math.hypot(jx,jy));let alvo=0;
+ // teclado: A e D viram o tanque, W anda e S dá ré (tc = [vira, anda]). Robô e celular apontam a direção
+ if(tc){o.gi=(o.gi||0)+lim(tc[0]*2.3-(o.gi||0),-14*dt,14*dt);o.a=ang(o.a+o.gi*dt);alvo=tc[1]>0?VEL:tc[1]<0?-VEL*.6:0}
+ else if(m>.15){const q=ang(Math.atan2(jy,jx)-o.a);o.a=ang(o.a+lim(q,-3.6*dt,3.6*dt));alvo=m<.45?0:VEL*f*m*Math.max(0,Math.cos(q))}
+ {const ac=(Math.abs(alvo)<Math.abs(o.v)||alvo*o.v<0?700:420)*dt;o.v+=lim(alvo-o.v,-ac,ac)}o.x+=Math.cos(o.a)*o.v*dt;o.y+=Math.sin(o.a)*o.v*dt;
  for(const b of T.ob)if(perto(b,o.x,o.y,RT)){const[d,nx,ny]=sai1(b,o.x,o.y);if(d<RT){o.x+=nx*(RT-d);o.y+=ny*(RT-d)}}
  for(const q of vivos())if(q!==o&&!q.morto){const dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy)||1;if(d<RT*2){o.x+=dx/d*(RT*2-d)*.5;o.y+=dy/d*(RT*2-d)*.5}}
  const t=Math.atan2(o.y,o.x),r=T.raio(t)-42;if(Math.hypot(o.x,o.y)>r){o.x=Math.cos(t)*r;o.y=Math.sin(t)*r}}
@@ -268,7 +270,7 @@ function passo(dt,ag){
  const falta=(t0-ag)/1000;if(falta>0){const n=Math.ceil(falta);if(n<ncont){ncont=n;$('gr').textContent=n;bip(440)}return}
  if(ncont){ncont=0;$('gr').textContent='Já!';bip(880,.4);setTimeout(()=>{if(!ncont)$('gr').textContent=''},700)}
  if(!eu.morto){let[jx,jy]=direcao();if(window.PILOTO){const p=pensa(eu,ag,dt);jx=p[0];jy=p[1];if(p[2]!=null)atira()}
-  move(eu,jx,jy,dt);eu.px=eu.x;eu.py=eu.y;
+  move(eu,jx,jy,dt,1,pau||window.PILOTO?null:[tec.has('d')-tec.has('e'),tec.has('c')-tec.has('b')]);eu.px=eu.x;eu.py=eu.y;
   eu.b=eu.a;if(!pronto&&eu.rec<ag){pronto=true;if(eu.balas)bip(520,.07,'triangle',.2)}}
  for(const o of outros){if(o.bot){if(o.morto)continue;const p=pensa(o,ag,dt);move(o,p[0],p[1],dt,.8);o.px=o.x;o.py=o.y;o.b=o.a;if(p[2]!=null){disparo(o,p[2],ag)}continue}
   const q=o.alvo;if(!q||o.morto)continue;const e=Math.min(.2,(ag-q.em)/1000),k=Math.min(1,12*dt);o.x+=(q.x+Math.cos(q.a)*q.v*e-o.x)*k;o.y+=(q.y+Math.sin(q.a)*q.v*e-o.y)*k;o.a+=ang(q.a-o.a)*k;o.b=o.a;o.v=q.v}
@@ -378,7 +380,7 @@ function txt(t,x,y,z,c){g.font='900 '+z+'px "Trebuchet MS",sans-serif';g.textAli
 let toque=matchMedia('(pointer:coarse)').matches,pau=null;const tec=new Set;
 const TEC={a:'e',arrowleft:'e',d:'d',arrowright:'d',s:'b',arrowdown:'b',w:'c',arrowup:'c'};
 const zera=()=>{pau=null;tec.clear()};
-function direcao(){if(pau){const x=(pau.x-pau.x0)/46,y=(pau.y-pau.y0)/46,d=Math.max(1,Math.hypot(x,y));return[x/d,y/d]}return[tec.has('d')-tec.has('e'),tec.has('b')-tec.has('c')]}
+function direcao(){if(pau){const x=(pau.x-pau.x0)/46,y=(pau.y-pau.y0)/46,d=Math.max(1,Math.hypot(x,y));return[x/d,y/d]}return[0,0]}
 cv.addEventListener('pointerdown',e=>{if(modo!=='jogo')return;e.preventDefault();if(e.pointerType==='mouse'){toque=false;if(e.button===0)atira();return}
  toque=true;const p={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};if(e.clientX<W/2){if(!pau)pau=p}else atira()});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')return;
