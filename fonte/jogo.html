@@ -54,7 +54,7 @@ button:disabled{opacity:.55}
 <button id="b-criar">Criar sala</button>
 <button id="b-ir" class="az">Entrar com código</button>
 <button id="b-solo" class="cl">Treinar com robôs</button>
-<div class="regra"><div><svg viewBox="-20 -20 40 40"><circle r="18" fill="#9a6a00"/><circle cy="-1" r="16" fill="#ffc91f"/><circle cy="-1" r="11" fill="#ffe27a"/><rect x="-2.5" y="-9" width="5" height="15" rx="2" fill="#c98a00"/></svg><span>O primeiro a juntar <b>20 moedas</b> ganha.</span></div><div><svg viewBox="-22 -22 44 44"><g fill="#1b1f2e" stroke="#8d97b5" stroke-width="2"><circle cx="-10" cy="8" r="10"/><circle cx="10" cy="8" r="10"/><circle cy="-8" r="10"/></g></svg><span>Dão 3 tiros. O canhão atira pra frente e recarrega em 5 s. Quem leva perde 20% da vida e 5 moedas.</span></div><div><svg viewBox="-25 -25 50 50"><g transform="rotate(-35)"><rect x="-22" y="-9" width="44" height="18" rx="9" fill="#f0b98a" stroke="#1b2340" stroke-width="2"/><rect x="-9" y="-8" width="18" height="16" fill="#fff3e4"/></g></svg><span>Recupera 40% da vida. Quem morre só assiste até a próxima.</span></div><div><span>No computador: W anda, S dá ré, A e D viram, espaço ou clique atira.</span></div></div>
+<div class="regra"><div><svg viewBox="-20 -20 40 40"><circle r="18" fill="#9a6a00"/><circle cy="-1" r="16" fill="#ffc91f"/><circle cy="-1" r="11" fill="#ffe27a"/><rect x="-2.5" y="-9" width="5" height="15" rx="2" fill="#c98a00"/></svg><span>O primeiro a juntar <b>20 moedas</b> ganha.</span></div><div><svg viewBox="-22 -22 44 44"><g fill="#1b1f2e" stroke="#8d97b5" stroke-width="2"><circle cx="-10" cy="8" r="10"/><circle cx="10" cy="8" r="10"/><circle cy="-8" r="10"/></g></svg><span>Dão 3 tiros. O canhão atira pra frente e recarrega em 5 s. Quem leva perde 20% da vida e 5 moedas.</span></div><div><svg viewBox="-25 -25 50 50"><g transform="rotate(-35)"><rect x="-22" y="-9" width="44" height="18" rx="9" fill="#f0b98a" stroke="#1b2340" stroke-width="2"/><rect x="-9" y="-8" width="18" height="16" fill="#fff3e4"/></g></svg><span>Recupera 40% da vida. Quem morre só assiste até a próxima.</span></div><div><span>No computador: W anda, S dá ré, A e D viram, espaço ou clique atira.</span></div><div style="opacity:.6;justify-content:center"><span>versão 5</span></div></div>
 <a class="outro" href="https://guracing.aiem.com.br/">Jogar o Gu Racing</a></div></div>
 
 <div class="tela" id="t-ent" hidden><div class="cx"><h2>Digita o código da sala</h2>
@@ -74,6 +74,8 @@ button:disabled{opacity:.55}
 <script>{
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),PRE='tanques-da-turma-r1-',MAX=6,META=20,CORES=['#e52b38','#1769d2','#ffb800','#8a3ffc','#ff6fb5','#12b5a6','#ff7a1a','#7ed321','#2b2f3f','#ffffff'];
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+// versão: mudou o jogo, aumenta aqui e no versao.txt. Quem abrir uma cópia velha guardada no navegador recarrega sozinho
+const VERSAO='5';fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(async v=>{v=v.trim();if(!/^\d+$/.test(v)||+v<=+VERSAO||modo!=='menu'||dono)return;if(sessionStorage.getItem('tanques-versao')===v)return;sessionStorage.setItem('tanques-versao',v);await fetch(location.pathname,{cache:'reload'});if(modo==='menu'&&!dono)location.reload()}).catch(()=>{});
 // regras fáceis de mexer
 const VEL=165,DANO=20,PERDE=5,CURA=40,PENTE=3,MAXB=9,RECARGA=5000,ALCANCE=580,VBALA=300,RT=35,TAM=1.25,LIDER=15;
 // ---------- ilha: mesma semente = mesma ilha em todos os celulares ----------
